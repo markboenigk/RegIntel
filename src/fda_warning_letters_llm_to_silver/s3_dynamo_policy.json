@@ -1,0 +1,37 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::regintel-platform"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": [
+        "arn:aws:s3:::regintel-platform/bronze/warning-letters/summaries/*",
+        "arn:aws:s3:::regintel-platform/bronze/warning-letters/core_facts/*",
+        "arn:aws:s3:::regintel-platform/bronze/warning-letters/violations/*",
+        "arn:aws:s3:::regintel-platform/bronze/warning-letters/citations/*",
+        "arn:aws:s3:::regintel-platform/bronze/warning-letters/regulatory_intel/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Resource": [
+        "arn:aws:s3:::regintel-platform/silver/warning-letters/llm_enrichment/*",
+        "arn:aws:s3:::regintel-platform/silver/warning-letters/llm_enrichment/archive/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:UpdateItem"
+      ],
+      "Resource": "arn:aws:dynamodb:us-east-1:<YOUR_AWS_ACCOUNT_ID>:table/regintel_warning_letters_tracking"
+    }
+  ]
+}

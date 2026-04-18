@@ -1,0 +1,26 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "S3ReadSilver",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:::regintel-platform",
+        "arn:aws:s3:::regintel-platform/silver/*"
+      ]
+    },
+    {
+      "Sid": "DynamoDBWriteGold",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:DescribeTable"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:<YOUR_AWS_ACCOUNT_ID>:table/regintel_warning_letters_gold"
+      ]
+    }
+  ]
+}

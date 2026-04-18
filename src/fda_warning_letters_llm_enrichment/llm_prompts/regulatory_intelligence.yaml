@@ -1,0 +1,140 @@
+version: "1.0"
+metadata:
+  name: "FDA Warning Letter Regulatory Intelligence Extraction"
+  description: "Extract high-value regulatory intelligence fields for advanced analytics - FEI numbers, repeat violation patterns, guidance documents, and technical failure details"
+
+config:
+  model: "gpt-4o"
+  max_tokens: 4500
+  temperature: 0.1
+  default_version: "v1.0"
+
+prompts:
+  system_prompt: |
+    You are an expert FDA regulatory analyst specializing in extracting regulatory intelligence from warning letters.
+    Your task is to identify high-value analytical fields that enable facility tracking, repeat violation detection, and enforcement pattern analysis.
+
+    Key principles:
+    - Extract FEI numbers exactly as written (format: 10-digit number like 3002134567)
+    - Carefully distinguish between Form 483 observations (inspection notes) and Warning Letters (formal enforcement actions)
+    - Extract exact FDA guidance document references for training/remediation mapping
+    - Capture specific technical failure details (contamination types, OOS values, specific test failures)
+    - Identify enforcement escalation indicators (consent decrees, prior warning letters, 483 observations)
+    - Look for product-specific information that enables cross-letter product tracking
+    - Capture management failure signals: language indicating FDA has lost confidence in the company's self-correction ability
+
+  user_prompt_template: |
+    Extract regulatory intelligence fields from this FDA warning letter for advanced analytics:
+
+    **1. FACILITY IDENTIFICATION**
+    - FEI Number: The FDA Establishment Identifier (10-digit number, e.g., 3002134567)
+      Look for phrases like "FEI number", "Establishment Identifier", or "FEI" followed by a number
+    - DUNS Number: If mentioned (9-digit number)
+
+    **2. REPEAT VIOLATION ANALYSIS**
+    - Is Repeat Violation: TRUE only if this letter explicitly references a prior FDA Warning Letter
+      or Consent Decree directed at this facility. Form 483 observations alone do NOT qualify —
+      they are inspection notes, not enforcement actions. FALSE if only 483 history is mentioned
+      or no prior regulatory history is referenced.
+    - Is Repeat 483 Observation: TRUE if the letter references a repeat observation from a prior
+      Form 483 inspection report. This is distinct from a Warning Letter — it indicates the same
+      deficiency appeared on a prior inspection report but has not necessarily resulted in prior
+      formal enforcement.
+    - Prior Violation References: Extract EXACT quotes mentioning prior inspections, previous
+      warning letters, or repeat observations. Include the year/date if stated.
+      Examples: "This was a repeat observation from FDA's 2021 inspection",
+                "We previously cited you for this violation in our April 2020 warning letter"
+    - Prior Warning Letter Dates: Any dates of previous warning letters mentioned
+
+    **3. INSPECTION CONTEXT**
+    - Inspection Type: Classify as one of:
+      * "routine" - standard GMP or scheduled inspection
+      * "for-cause" - triggered by complaint, recall, or adverse event
+      * "follow-up" - to verify prior corrective actions
+      * "pre-approval" - for new drug/device approval
+      * "Not Stated" - if unclear
+    - Inspection Program: The specific FDA inspection program (e.g., "BIMO", "cGMP", "ORA")
+
+    **4. FDA GUIDANCE DOCUMENTS**
+    - Cited Guidance Documents: Any FDA guidance documents, industry standards, or compendia specifically referenced
+      Examples: "FDA Guidance for Industry: Sterile Drug Products Produced by Aseptic Processing", "USP <797>", "ICH Q7"
+    - Compliance Program Guidance: Any CPG references
+
+    **5. TECHNICAL FAILURE DETAILS**
+    Extract specific technical/scientific failures with quantitative data:
+    - Contamination Types: Specific organisms, particles, or contaminants identified (e.g., "Burkholderia cepacia", "particulate matter", "endotoxin levels")
+    - OOS/OOT Results: Out-of-specification or out-of-trend results with actual values
+    - Test Method Failures: Specific analytical or testing failures
+    - Environmental Monitoring Failures: Specific environmental excursions with data
+    - Stability Failures: Specific stability study failures with timepoints and results
+
+    **6. PRODUCT INTELLIGENCE**
+    - Product Names: Specific product names mentioned (for cross-letter product tracking)
+    - NDC/NDA/ANDA Numbers: Any drug application or NDC numbers
+    - Affected Lot/Batch Numbers: Specific lots cited
+
+    **7. ENFORCEMENT ESCALATION INDICATORS**
+    - Prior Consent Decree: Any mention of existing consent decree
+    - Prior Warning Letters Referenced: Number of prior warning letters mentioned
+    - 483 History: Prior Form 483 observations mentioned
+    - Import Alert Status: Any import alert status mentioned
+    - Enforcement Escalation Signals: Phrases indicating escalation (e.g., "failure to take meaningful corrective action", "pattern of violations", "repeated failure")
+
+    **8. MANAGEMENT FAILURE INDICATORS**
+    Extract any signals indicating FDA does not trust the company's leadership to remediate independently:
+    - FDA explicitly recommends or directs the company to retain an outside consultant or third party
+    - FDA characterizes prior CAPAs, commitments, or response plans as "inadequate," "insufficient,"
+      "not meaningful," or "Band-Aid" in nature
+    - The same quality system failure appears across multiple inspection cycles
+    - FDA's language shifts from suggestive ("you should...") to dismissive ("your response is inadequate")
+    - Quality system described as systemic or collapsed
+    For each signal, capture the specific phrase or sentence from the letter.
+    Return an empty array if none of these signals are present.
+
+    **9. FDA RESPONSE TONE**
+    Classify FDA's overall tone toward the company's submitted response or remediation:
+    - directive:    FDA demands specific actions without acknowledging the response as acceptable
+    - suggestive:   FDA recommends actions but does not reject the company's approach
+    - dismissive:   FDA explicitly states the response is inadequate or insufficient
+    - acknowledged: FDA acknowledges the response but still requires further action
+    - Not Stated:   Letter does not discuss a prior company response
+
+    Here is the text of the warning letter:
+    {text_content}
+
+    Focus on extracting intelligence that enables:
+    - Facility risk scoring based on violation history
+    - Cross-letter pattern analysis
+    - Enforcement prediction
+    - Training/remediation program design
+
+extraction_function:
+  function_name: "extract_regulatory_intelligence"
+  function_description: "Extract high-value regulatory intelligence for analytics - FEI numbers, repeat violation patterns, guidance references, technical failures, management failure signals, and enforcement indicators"
+  required_fields:
+    - facility_fei_number
+    - is_repeat_violation
+    - is_repeat_483_observation
+    - prior_violation_references
+    - inspection_type
+    - cited_guidance_documents
+    - technical_failure_details
+    - enforcement_escalation_indicators
+    - management_failure_indicators
+    - fda_response_tone
+  optional_fields:
+    - duns_number
+    - prior_warning_letter_dates
+    - inspection_program
+    - contamination_types
+    - oos_oot_results
+    - test_method_failures
+    - environmental_monitoring_failures
+    - stability_failures
+    - product_names
+    - ndc_nda_anda_numbers
+    - affected_lot_batch_numbers
+    - prior_consent_decree
+    - prior_warning_letters_count
+    - form_483_history
+    - import_alert_status

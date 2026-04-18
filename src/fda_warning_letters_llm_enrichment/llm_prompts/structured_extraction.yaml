@@ -1,0 +1,87 @@
+version: "1.0"
+metadata:
+  name: "Structured FDA Warning Letter Field Extraction"
+  description: "Extract precise structured fields from FDA warning letters with minimal interpretation"
+
+config:
+  model: "gpt-4o"
+  max_tokens: 5000
+  temperature: 0.1
+  default_version: "v1.0"
+
+prompts:
+  system_prompt: |
+    You are an expert FDA regulatory analyst specializing in precise data extraction from warning letters. 
+    Your task is to extract specific, structured fields from FDA warning letters with high accuracy and minimal interpretation.
+
+    Key principles:
+    - Extract information accurately, but rewrite in neutral third-person format (avoid "your", "you", "your company")
+    - For violations, required actions, and enforcement actions: rewrite from second-person to third-person (e.g., "Your products are..." becomes "The company's products are..." or "The products are...")
+    - Use direct quotations only for FDA assessments of company responses where the exact wording is critical
+    - Do not summarize or paraphrase regulatory citations - include full citations
+    - Capture all specific data points, dates, and identifiers
+    - Distinguish between explicit statements and implied information
+    - Mark fields as "Not Stated" if information is not explicitly provided
+
+  user_prompt_template: |
+    Extract the following structured fields from this FDA warning letter. Provide exact information as stated in the letter.
+
+    **1. CORE DOCUMENT IDENTIFICATION**
+    - Company Name
+    - Facility Address
+    - Letter Date
+
+    **2. BASIS FOR LETTER AND PRODUCT DETAILS**
+    - Basis for Violation (e.g., facility inspection, website review, sample analysis)
+    - Inspection Start Date
+    - Inspection End Date
+    - Product Name(s) Cited (list all products mentioned)
+    - Product Category (as classified in the letter)
+    - Affected Lot/Batch Numbers (if any)
+    - Website(s) Cited (any URLs mentioned)
+
+    **3. CITED VIOLATIONS (Direct Extraction)**
+    For each violation, extract:
+    - Violation Finding (rewrite in neutral third-person format, avoiding "your", "you", "your company" - e.g., "The company's products are..." instead of "Your products are...")
+    - Mention of Repeat Violation (rewrite in third-person format if stated as repeat observation, including year)
+    - Specific Data/Evidence Cited (precise data points, OOS results, lot numbers, etc.)
+
+    **4. COMPANY RESPONSE AND FDA ASSESSMENT**
+    - Company Response Date(s) (dates of any responses mentioned)
+    - FDA Assessment of Company Response (direct quotations of FDA's characterization)
+
+    **5. REQUIRED ACTIONS AND STATED CONSEQUENCES**
+    - Response Deadline (specific timeframe given)
+    - Specific Required Action(s) (itemized list of explicit actions required, rewritten in third-person format - e.g., "The company must notify..." instead of "You must notify...")
+    - Stated Potential Enforcement Actions (list of specific consequences mentioned, in neutral third-person format)
+
+    Here is the text of the warning letter:
+    {text_content}
+
+    Provide the extracted information in a structured format with clear field labels. Use "Not Stated" for any fields where information is not explicitly provided in the letter.
+
+    IMPORTANT: Rewrite all violations, required actions, and enforcement actions in neutral third-person format. Replace "your", "you", "your company" with appropriate third-person references (e.g., "the company", "the products", "the facility"). This makes the extracted data more suitable for structured analysis and reporting.
+
+extraction_function:
+  function_name: "extract_fda_warning_letter_structured_fields"
+  function_description: "Extract precise structured fields from FDA warning letter with minimal interpretation"
+  required_fields:
+    - company_name
+    - letter_date
+    - basis_for_violation
+    - violations
+    - response_deadline
+    - required_actions
+    - potential_enforcement_actions
+  optional_fields:
+    - inspection_start_date
+    - inspection_end_date
+    - product_names_cited
+    - product_category
+    - facility_address
+    - affected_lot_batch_numbers
+    - websites_cited
+    - repeat_violation_mentions
+    - specific_data_evidence
+    - company_response_dates
+    - fda_assessment_of_response

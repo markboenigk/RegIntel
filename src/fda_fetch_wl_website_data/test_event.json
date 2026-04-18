@@ -1,0 +1,13 @@
+{
+    "test": "fda_warning_letters_ingestion",
+    "timestamp": "2025-08-02T17:56:00Z",
+    "description": "Test event for FDA Warning Letters Lambda function",
+    "parameters": {
+        "dry_run": false,
+        "max_records": 10
+    },
+    "metadata": {
+        "source": "manual_test",
+        "version": "1.0"
+    }
+}

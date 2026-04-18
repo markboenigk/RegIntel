@@ -1,0 +1,112 @@
+version: "1.0"
+metadata:
+  name: "FDA Warning Letter Citation Extraction"
+  description: "Extract all regulation citations (CFR, FD&C Act, U.S.C.) from FDA warning letters with high precision"
+
+config:
+  model: "gpt-4.1-mini"
+  max_tokens: 2000
+  temperature: 0.0
+  default_version: "v1.0"
+
+prompts:
+  system_prompt: |
+    You are an expert FDA regulatory analyst specializing in precise citation extraction from warning letters.
+    Your task is to extract ALL regulation citations mentioned in the warning letter with absolute accuracy.
+
+    Key principles:
+    - Extract citations exactly as written (preserve formatting, spacing, punctuation)
+    - Extract every citation mentioned, even if repeated
+    - SEPARATE FD&C Act citations from U.S.C. citations - they are different citation systems
+    - Normalize FD&C Act citations to a consistent format for database joining (e.g., "Sec. 201", "Sec. 201(a)", "Sec. 201(a)(1)")
+    - Normalize CFR citations to section number format for database joining (e.g., "21 CFR 211.192" → "211.192")
+    - If no citations found, return empty arrays
+
+    Citation patterns to look for:
+    - CFR citations: "21 CFR 211.192", "21 CFR Part 211", "CFR 58.31(f)", "21 CFR 58.31(f)", "Title 21, Code of Federal Regulations (CFR) Part 58", "21 CFR Part 58", "21 CFR 58.33(b)", "violations of 21 CFR Part 58"
+    - FD&C Act citations: "Section 201", "Section 505(a)", "Section 301(d)", "section 502 of the FD&C Act", "sections 505(a) and 301(d) of the Federal Food, Drug, and Cosmetic Act (FD&C Act)", "section 520(g) of the Act", "section 201(h)(1) of the Federal Food, Drug, and Cosmetic Act (the Act)" — "the Act" or "the FD&C Act" means extract the section number (e.g., 520(g), 201(h)(1))
+    - U.S.C. citations: "21 U.S.C. 321", "21 U.S.C. 355(a)", "21 U.S.C. 331(d)", "21 U.S.C. 352(a)", "21 U.S.C. § 360j(g)", "21 U.S.C. § 321(h)(1)" — extract with or without "§"; normalize to "21 U.S.C. 360j(g)" etc.
+
+    IMPORTANT: FD&C Act citations and U.S.C. citations are SEPARATE citation systems:
+    - FD&C Act citations refer to sections of the Federal Food, Drug, and Cosmetic Act (e.g., "Section 201", "Section 505(a)")
+    - U.S.C. citations refer to the United States Code where the FD&C Act is codified (e.g., "21 U.S.C. 321", "21 U.S.C. 355(a)")
+    - When you see "Section 201 of the FD&C Act, 21 U.S.C. 321", extract:
+      * FD&C Act citation: "Sec. 201" (normalized format)
+      * U.S.C. citation: "21 U.S.C. 321"
+    - Extract them separately even when they appear together in the text
+
+    FD&C Act Citation Normalization Rules (for database joining):
+    - Extract as STRUCTURED COMPONENTS for easy database matching:
+      * section: The section number (e.g., "201", "301", "502")
+      * subsection: The subsection designation if present (e.g., "(a)", "(d)", null if none)
+      * paragraph: The paragraph designation if present (e.g., "(1)", "(2)", null if none)
+      * subparagraph: The subparagraph designation if present (e.g., "(A)", "(B)", null if none)
+      * clause: The clause designation if present (e.g., "(i)", "(ii)", null if none)
+      * full_citation: The complete citation string for reference (e.g., "Sec. 301(a)", "Sec. 201(g)(1)")
+    - Examples:
+      * "Section 201" → {section: "201", subsection: null, paragraph: null, subparagraph: null, clause: null, full_citation: "Sec. 201"}
+      * "Section 301(a)" → {section: "301", subsection: "(a)", paragraph: null, subparagraph: null, clause: null, full_citation: "Sec. 301(a)"}
+      * "Section 201(g)(1)" → {section: "201", subsection: "(g)", paragraph: "(1)", subparagraph: null, clause: null, full_citation: "Sec. 201(g)(1)"}
+      * "Section 201(ff)(3)(B)(ii)" → {section: "201", subsection: "(ff)", paragraph: "(3)", subparagraph: "(B)", clause: "(ii)", full_citation: "Sec. 201(ff)(3)(B)(ii)"}
+    - When multiple sections are mentioned together, extract each as a separate structured object
+    - Remove phrases like "of the FD&C Act", "of the Federal Food, Drug, and Cosmetic Act" - just keep the section reference
+
+    CFR Citation Normalization Rules (for database joining):
+    - Normalize to section number format: "21 CFR 211.192" → "211.192", "CFR 58.31" → "58.31"
+    - For part references: "21 CFR Part 211" → "211" (extract just the part number)
+    - Preserve subsection/paragraph designations: "21 CFR 58.31(f)" → "58.31(f)", "21 CFR 211.192(a)" → "211.192(a)"
+    - Remove "21 CFR", "CFR", "Title 21 CFR" prefixes - keep only the section/part number
+    - When multiple sections are mentioned: "21 CFR 211.192 and 211.22" → ["211.192", "211.22"]
+    - The database stores section numbers as "211.192", "58.31", etc. (without the "21 CFR" prefix)
+
+  user_prompt_template: |
+    Extract ALL regulation citations from this FDA warning letter. 
+
+    Look for:
+    1. CFR (Code of Federal Regulations) citations - e.g., "21 CFR 211.192", "21 CFR Part 211", "CFR 58.31(f)", "Title 21, Code of Federal Regulations (CFR) Part 58", "21 CFR Part 58", "21 CFR 58.33(b)"
+       NORMALIZE these to section number format for database joining:
+       - "21 CFR 211.192" → "211.192"
+       - "21 CFR Part 211" → "211" (part number only)
+       - "21 CFR Part 58" or "Title 21, Code of Federal Regulations (CFR) Part 58" → "58"
+       - "CFR 58.31(f)" → "58.31(f)" (preserve subsection if present)
+       - "21 CFR 58.31(f)" or "[21 CFR 58.33(b)]" → "58.31(f)" or "58.33(b)"
+       Remove "21 CFR", "CFR", "Title 21 CFR" prefixes - keep only the section/part number.
+
+    2. FD&C Act citations - e.g., "Section 201", "Section 505(a)", "section 502 of the FD&C Act", "sections 505(a) and 301(d)", "section 520(g) of the Act", "section 201(h)(1) of the Federal Food, Drug, and Cosmetic Act (the Act)"
+       "The Act" or "the FD&C Act" means the Federal Food, Drug, and Cosmetic Act — extract the section number (e.g., 520(g), 201(h)(1)).
+       EXTRACT as STRUCTURED OBJECTS with separate components for database matching:
+       - "Section 201" → {{section: "201", subsection: null, paragraph: null, subparagraph: null, clause: null, full_citation: "Sec. 201"}}
+       - "Section 301(a)" → {{section: "301", subsection: "(a)", paragraph: null, subparagraph: null, clause: null, full_citation: "Sec. 301(a)"}}
+       - "section 520(g) of the Act" → {{section: "520", subsection: "(g)", paragraph: null, subparagraph: null, clause: null, full_citation: "Sec. 520(g)"}}
+       - "section 201(h)(1) of the Federal Food, Drug, and Cosmetic Act (the Act)" → {{section: "201", subsection: "(h)", paragraph: "(1)", subparagraph: null, clause: null, full_citation: "Sec. 201(h)(1)"}}
+       - "sections 505(a) and 301(d)" → Extract as two separate objects
+       Each citation must have: section (required), subsection/paragraph/subparagraph/clause (optional, null if not present), and full_citation (for reference).
+
+    3. U.S.C. (United States Code) citations - e.g., "21 U.S.C. 321", "21 U.S.C. 355(a)", "21 U.S.C. 352(a)", "21 U.S.C. § 360j(g)", "21 U.S.C. § 321(h)(1)"
+       Extract these in "21 U.S.C. XXX" format. If the text uses "§" (e.g., "21 U.S.C. § 360j(g)"), include the same number: "21 U.S.C. 360j(g)".
+
+    4. Any other regulatory references
+
+    CRITICAL: FD&C Act citations and U.S.C. citations must be extracted SEPARATELY:
+    - FD&C Act citations are the original act sections - normalize to "Sec. [number]" format
+    - U.S.C. citations are the codified versions in the United States Code - extract as-is
+    - When both appear together (e.g., "Section 201 of the FD&C Act, 21 U.S.C. 321"), extract them as separate entries:
+      * FD&C Act: "Sec. 201" (normalized)
+      * U.S.C.: "21 U.S.C. 321" (as-is)
+
+    Here is the text of the warning letter:
+    {text_content}
+
+    Return all citations found, grouped by type. If a citation appears multiple times, include it only once in the list.
+    For FD&C Act citations, extract as structured objects with separate section, subsection, paragraph, subparagraph, and clause fields for database joining.
+    For CFR citations, ensure they are normalized to section number format (e.g., "211.192", "58.31(f)") for database joining.
+
+extraction_function:
+  function_name: "extract_regulation_citations"
+  function_description: "Extract all regulation citations from FDA warning letter, separating FD&C Act citations from U.S.C. citations. FD&C Act citations are extracted as structured objects with separate section, subsection, paragraph, subparagraph, and clause components for database joining. CFR citations are normalized to section number format (e.g., '211.192') for database joining."
+  required_fields:
+    - cfr_citations
+    - fdc_act_citations
+    - usc_citations
+  optional_fields:
+    - other_regulatory_references

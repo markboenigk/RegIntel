@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RegIntel</title>
+  
+  <!-- Fonts & Icons from new designs -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700;900&family=JetBrains+Mono:wght@400;500&family=Roboto+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    // Combined colors from both designs
+                    "primary": "#0f2548", // Using the Deep Navy from stitch-3
+                    "primary-light": "#1e3a66",
+                    "secondary": "#3A8D98",
+                    "secondary-hover": "#2e707a",
+                    "terracotta": "#c06c58",
+                    "terracotta-bg": "#fdf3f1",
+                    "slate-blue": "#475569",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#121720",
+                    "surface": "#ffffff",
+                    "accent-alert": "#D65A5A", // from stitch-2
+                },
+                fontFamily: {
+                    "display": ["Public Sans", "sans-serif"],
+                    "serif": ["Merriweather", "serif"],
+                    "mono": ["Roboto Mono", "monospace"], // Defaulting to Roboto Mono, but JetBrains is loaded
+                    "body": ["Inter", "sans-serif"],
+                },
+                borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+            },
+        },
+    }
+  </script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f6f7f8;
+    }
+    
+    /* Common styles from both designs */
+    .sidebar-link.active {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-left: 3px solid #D65A5A;
+    }
+    .sidebar-link:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .serif-title {
+      font-family: 'Merriweather', serif;
+    }
+    .mono-text {
+      font-family: 'Roboto Mono', monospace;
+    }
+    
+    #app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-slate-900 dark:bg-background-dark dark:text-slate-100 font-display antialiased">
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

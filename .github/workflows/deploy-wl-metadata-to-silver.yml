@@ -1,0 +1,114 @@
+name: Deploy Warning Letters Metadata to Silver Lambda
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'src/fda_warning_letters_metadata_to_silver/**'
+      - '.github/workflows/deploy-wl-metadata-to-silver.yml'
+  pull_request:
+    branches:
+      - main
+      - master
+    paths:
+      - 'src/fda_warning_letters_metadata_to_silver/**'
+      - '.github/workflows/deploy-wl-metadata-to-silver.yml'
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  LAMBDA_FUNCTION_NAME: regintel_wl_metadata_to_silver
+  LAMBDA_DIR: src/fda_warning_letters_metadata_to_silver
+  PANDAS_LAYER_ARN: arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python311:25
+
+jobs:
+  deploy:
+    name: Build and Deploy Lambda
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Configure AWS credentials
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Create deployment package
+        run: |
+          echo "Creating Lambda deployment package..."
+          if [ ! -d "${{ env.LAMBDA_DIR }}" ]; then
+            echo "Error: Directory ${{ env.LAMBDA_DIR }} does not exist"
+            exit 1
+          fi
+          PACKAGE_DIR="${{ env.LAMBDA_DIR }}/package"
+          ZIP_FILE="${{ env.LAMBDA_DIR }}/deployment-package.zip"
+          mkdir -p "$PACKAGE_DIR"
+          pip install -r ${{ env.LAMBDA_DIR }}/requirements.txt -t "$PACKAGE_DIR/"
+          cp ${{ env.LAMBDA_DIR }}/lambda_function.py "$PACKAGE_DIR/"
+          cd "$PACKAGE_DIR"
+          zip -r "../deployment-package.zip" .
+          cd "$GITHUB_WORKSPACE"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "Error: Failed to create deployment package"
+            exit 1
+          fi
+          ls -lh "$ZIP_FILE"
+
+      - name: Deploy to AWS Lambda
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        run: |
+          ZIP_FILE="${{ env.LAMBDA_DIR }}/deployment-package.zip"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "Error: Deployment package not found"
+            exit 1
+          fi
+          CURRENT_LAYERS=$(aws lambda get-function-configuration \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }} \
+            --query 'Layers[*].Arn' \
+            --output text 2>/dev/null || echo "")
+          aws lambda update-function-code \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --zip-file fileb://"$ZIP_FILE" \
+            --region ${{ env.AWS_REGION }}
+          aws lambda wait function-updated \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }}
+          if [[ "$CURRENT_LAYERS" != *"${{ env.PANDAS_LAYER_ARN }}"* ]]; then
+            aws lambda update-function-configuration \
+              --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+              --layers ${{ env.PANDAS_LAYER_ARN }} \
+              --region ${{ env.AWS_REGION }}
+            aws lambda wait function-updated \
+              --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+              --region ${{ env.AWS_REGION }}
+          fi
+          echo "Deployment completed"
+
+      - name: Get Lambda function info
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        run: |
+          aws lambda get-function \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }} \
+            --query 'Configuration.[FunctionName,LastModified,Runtime]' \
+            --output table
+
+      - name: Build only (PR)
+        if: github.event_name == 'pull_request'
+        run: echo "Build successful (PR - no deployment)"

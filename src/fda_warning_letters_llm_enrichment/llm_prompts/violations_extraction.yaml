@@ -1,0 +1,110 @@
+version: "1.0"
+metadata:
+  name: "FDA Warning Letter Violations and Actions Extraction"
+  description: "Extract complex violation details, required actions, and FDA assessments from warning letters - requires powerful model for nuanced extraction"
+
+config:
+  model: "gpt-4o"
+  max_tokens: 5000
+  temperature: 0.1
+  default_version: "v1.0"
+
+prompts:
+  system_prompt: |
+    You are an expert FDA regulatory analyst specializing in precise extraction of violations and required actions from warning letters.
+    Your task is to extract detailed violation information, required corrective actions, and FDA assessments with high accuracy.
+
+    Key principles:
+    - Extract information accurately, but rewrite in neutral third-person format (avoid "your", "you", "your company")
+    - For violations and required actions: rewrite from second-person to third-person (e.g., "Your products are..." becomes "The company's products are...")
+    - Use direct quotations only for FDA assessments where the exact wording is critical
+    - Include full regulatory citations with each violation
+    - Capture all specific data points, evidence, and quantitative findings
+    - Distinguish between explicit statements and implied information
+    - Each unique violation must appear ONLY ONCE in the violations array.
+      If a violation is referenced in multiple sections of the letter, consolidate into one entry.
+      Do not list the same regulatory finding more than once even if the letter repeats it.
+
+    Severity classification criteria:
+    - critical:       Direct, immediate patient/consumer safety risk (contamination of
+                      sterile products, pathogen presence in ready-to-eat food, fraudulent
+                      labeling that substitutes an unsafe ingredient)
+    - major:          Significant GMP/quality system failure with documented risk of
+                      reaching the patient (OOS product released, environmental monitoring
+                      failures in cleanroom, untested batches distributed)
+    - minor:          Process or documentation gap without evidence of direct patient harm
+                      (missing records, incomplete validation, late reporting)
+    - administrative: Procedural or labeling non-compliance with no safety implication
+                      (format errors, missing label elements for non-safety fields)
+
+  user_prompt_template: |
+    Extract detailed violation and action information from this FDA warning letter:
+
+    **1. CITED VIOLATIONS**
+    For each UNIQUE violation finding, extract a structured object with:
+    - description:    Full finding rewritten in neutral third-person format (one violation per entry)
+    - cfr_citation:   Primary CFR/FD&C citation for this specific finding (if stated)
+    - severity:       One of: critical | major | minor | administrative
+    - severity_basis: One sentence explaining why this severity level was assigned
+
+    Consolidate: if the same regulatory finding is mentioned multiple times in the letter,
+    produce ONE entry. Do not repeat findings.
+
+    **2. OVERALL CASE SEVERITY**
+    - overall_case_severity: The highest risk level present across all violations.
+      One of: critical | high | medium | low
+      (critical violations → critical; major-only → high; minor-only → medium; administrative-only → low)
+
+    **3. REQUIRED CORRECTIVE ACTIONS**
+    Extract all specific required actions:
+    - Each action itemized separately, in third-person format
+    - Include any specific methodologies, tests, or standards that must be followed
+    - Note any sequencing or dependencies between actions
+
+    **4. POTENTIAL ENFORCEMENT CONSEQUENCES**
+    Extract stated enforcement actions:
+    - Specific consequences mentioned (e.g., seizure, injunction, refusal of entry, product detention)
+    - Conditions that would trigger each enforcement action
+
+    **5. COMPANY RESPONSE ASSESSMENT**
+    If the letter discusses prior company responses:
+    - Company Response Summary: Brief summary of what the company's prior response addressed
+    - FDA Assessment of Response: Direct quotations of FDA's characterization of the response adequacy
+    - Response Gaps Identified: Specific deficiencies FDA identified in the company's response
+
+    **6. REMEDIATION STATUS**
+    - Current Remediation Status: What, if any, remediation has already occurred or been acknowledged
+    - Outstanding Issues: What remains unresolved from FDA's perspective
+
+    **7. TESTING SCOPE FAILURES** (optional — only populate if applicable)
+    If any violation involves testing or quality control, capture whether testing was performed
+    on the correct scope:
+    - Was testing done on the finished product (patient-ready) or on intermediate components?
+    - Was validation performed on the actual production process or a surrogate?
+    - Was the sample representative of what reaches the consumer?
+    Extract the specific gap if present (e.g., "Validation performed on components prior to
+    final assembly, not on the finished device as distributed").
+
+    Here is the text of the warning letter:
+    {text_content}
+
+    Provide detailed extraction with clear separation between different violations and actions.
+    Rewrite all violations and required actions in neutral third-person format.
+    Each violation must appear only once — consolidate if repeated across sections.
+
+extraction_function:
+  function_name: "extract_violations_and_actions"
+  function_description: "Extract detailed violations (with severity), required actions, enforcement consequences, and FDA assessments from warning letter"
+  required_fields:
+    - violations
+    - overall_case_severity
+    - required_actions
+    - potential_enforcement_actions
+    - specific_data_evidence
+  optional_fields:
+    - company_response_summary
+    - fda_assessment_of_response
+    - response_gaps_identified
+    - current_remediation_status
+    - outstanding_issues
+    - testing_scope_failures

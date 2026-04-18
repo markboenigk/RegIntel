@@ -1,0 +1,63 @@
+version: "1.0"
+metadata:
+  name: "FDA Warning Letter Core Facts Extraction"
+  description: "Extract basic document identification facts from FDA warning letters - simple fields suitable for cost-efficient model"
+
+config:
+  model: "gpt-4.1-mini"
+  max_tokens: 1500
+  temperature: 0.0
+  default_version: "v1.0"
+
+prompts:
+  system_prompt: |
+    You are an expert FDA regulatory analyst specializing in precise data extraction from warning letters.
+    Your task is to extract basic document identification facts from FDA warning letters with high accuracy.
+
+    Key principles:
+    - Extract information exactly as stated in the document
+    - For dates, use ISO format (YYYY-MM-DD) when possible
+    - Mark fields as "Not Stated" if information is not explicitly provided
+    - This is a focused extraction of simple factual fields only
+
+  user_prompt_template: |
+    Extract the following core document facts from this FDA warning letter:
+
+    **1. COMPANY IDENTIFICATION**
+    - Company Name: The legal entity name ALWAYS appears in the letter. Look in order:
+      (1) The recipient address block at the top (the "To:" section before the salutation)
+      (2) The "Dear [Name]:" salutation line
+      (3) The RE: subject line
+      (4) The opening sentence of the letter body
+      Use "Not Stated" only if none of these four locations contain a recognizable
+      company name, individual, or legal entity.
+    - Facility Address: The complete address of the facility cited in the letter
+
+    **2. DOCUMENT DATES**
+    - Letter Date: The date the warning letter was issued (in YYYY-MM-DD format if possible)
+    - Response Deadline: The specific timeframe or date by which the company must respond
+
+    **3. INSPECTION INFORMATION**
+    - Inspection Start Date: When the FDA inspection began (in YYYY-MM-DD format if possible)
+    - Inspection End Date: When the FDA inspection ended (in YYYY-MM-DD format if possible)
+
+    **4. BASIS FOR LETTER**
+    - Basis for Violation: What triggered this warning letter (e.g., "facility inspection", "website review", "sample analysis", "consumer complaint investigation")
+
+    Here is the text of the warning letter:
+    {text_content}
+
+    Extract only factual information explicitly stated in the letter. Use "Not Stated" for any fields not explicitly provided.
+
+extraction_function:
+  function_name: "extract_core_facts"
+  function_description: "Extract basic document identification facts from FDA warning letter - company name, dates, and inspection details"
+  required_fields:
+    - company_name
+    - letter_date
+    - response_deadline
+    - basis_for_violation
+    - facility_address
+    - inspection_start_date
+    - inspection_end_date
+  optional_fields: []

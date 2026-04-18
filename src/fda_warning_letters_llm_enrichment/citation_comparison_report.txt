@@ -1,0 +1,16 @@
+Citation extraction comparison (old single-pass vs new two-pass)
+Input: /Users/markboenigk/Documents/GitHub/Private Repos/RegIntel_Private/cleaned_warning_letter_example
+Files: 4
+
+  2026-01-11_absolutely-natural-715690-12302025_cleaned.txt
+    Old  CFR=6 FD&C=3 USC=3
+    New  CFR=6 FD&C=3 USC=3
+  2026-01-11_liquidcapsule-manufacturing-llc-717069-12192025_cleaned.txt
+    Old  CFR=9 FD&C=1 USC=1
+    New  CFR=9 FD&C=1 USC=1
+  2026-01-17_palamur-biosciences-private-limited-708579-12112025_cleaned.txt
+    Old  CFR=6 FD&C=2 USC=2
+    New  CFR=6 FD&C=2 USC=2
+  2026-01-17_tower-laboratories-ltd-717456-12232025_cleaned.txt
+    Old  CFR=4 FD&C=1 USC=1
+    New  CFR=4 FD&C=1 USC=1

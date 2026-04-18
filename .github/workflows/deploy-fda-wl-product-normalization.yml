@@ -1,0 +1,97 @@
+name: Deploy Product Normalization Lambda
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'src/fda_wl_product_normalization/**'
+      - '.github/workflows/deploy-regintel-wl-product-normalization.yml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'src/fda_wl_product_normalization/**'
+      - '.github/workflows/deploy-regintel-wl-product-normalization.yml'
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  LAMBDA_FUNCTION_NAME: fda_wl_product_normalization
+  LAMBDA_DIR: src/fda_wl_product_normalization
+  PANDAS_LAYER_ARN: arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python311:25
+
+jobs:
+  deploy:
+    name: Build and Deploy Lambda
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Create deployment package
+        run: |
+          PACKAGE_DIR="${{ env.LAMBDA_DIR }}/package"
+          ZIP_FILE="${{ env.LAMBDA_DIR }}/deployment-package.zip"
+          mkdir -p "$PACKAGE_DIR"
+          # pandas and pyarrow are provided via the Lambda layer
+          pip install boto3 requests -t "$PACKAGE_DIR/"
+          cp ${{ env.LAMBDA_DIR }}/lambda_function.py "$PACKAGE_DIR/"
+          cp ${{ env.LAMBDA_DIR }}/openfda_client.py "$PACKAGE_DIR/"
+          cd "$PACKAGE_DIR" && zip -r "../deployment-package.zip" . && cd "$GITHUB_WORKSPACE"
+          ls -lh "$ZIP_FILE"
+
+      - name: Deploy to AWS Lambda
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        run: |
+          ZIP_FILE="${{ env.LAMBDA_DIR }}/deployment-package.zip"
+          CURRENT_LAYERS=$(aws lambda get-function-configuration \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }} \
+            --query 'Layers[*].Arn' \
+            --output text 2>/dev/null || echo "")
+
+          aws lambda update-function-code \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --zip-file fileb://"$ZIP_FILE" \
+            --region ${{ env.AWS_REGION }}
+          aws lambda wait function-updated \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }}
+
+          if [[ "$CURRENT_LAYERS" != *"${{ env.PANDAS_LAYER_ARN }}"* ]]; then
+            aws lambda update-function-configuration \
+              --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+              --layers ${{ env.PANDAS_LAYER_ARN }} \
+              --region ${{ env.AWS_REGION }}
+            aws lambda wait function-updated \
+              --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+              --region ${{ env.AWS_REGION }}
+          fi
+          echo "✅ Deployed ${{ env.LAMBDA_FUNCTION_NAME }}"
+
+      - name: Get Lambda info
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        run: |
+          aws lambda get-function \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }} \
+            --query 'Configuration.[FunctionName,LastModified,Runtime,CodeSize]' \
+            --output table
+
+      - name: Build only (PR)
+        if: github.event_name == 'pull_request'
+        run: echo "✅ Build successful (PR - no deployment)"

@@ -1,0 +1,44 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Logs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:*:*:*"
+    },
+    {
+      "Sid": "S3CleanTextRead",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::regintel-platform/silver/warning-letters/clean_text/*"
+    },
+    {
+      "Sid": "S3BronzeProductsWrite",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::regintel-platform/bronze/products/*"
+    },
+    {
+      "Sid": "S3PromptRead",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::regintel-platform/prompts/*"
+    },
+    {
+      "Sid": "SecretsManagerOpenAI",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:us-east-1:<YOUR_AWS_ACCOUNT_ID>:secret:/regintel/production/openai_api_key*"
+    },
+    {
+      "Sid": "DynamoDBTracking",
+      "Effect": "Allow",
+      "Action": ["dynamodb:Query", "dynamodb:GetItem", "dynamodb:UpdateItem"],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:*:table/regintel_warning_letters_tracking",
+        "arn:aws:dynamodb:us-east-1:*:table/regintel_warning_letters_tracking/index/status-index"
+      ]
+    }
+  ]
+}

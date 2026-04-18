@@ -1,0 +1,43 @@
+name: CI — Lint & Security Scan
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'src/**'
+      - '.github/workflows/ci.yml'
+      - 'setup.cfg'
+  pull_request:
+    branches:
+      - main
+      - master
+    paths:
+      - 'src/**'
+      - '.github/workflows/ci.yml'
+      - 'setup.cfg'
+
+jobs:
+  lint-and-scan:
+    name: Lint & Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install tools
+        run: pip install flake8 bandit
+
+      - name: Lint (flake8)
+        run: flake8 src/
+
+      - name: Security scan (bandit)
+        # Exclude local dev scripts (run_local.py, run_real_letters.py) — not deployed code
+        run: bandit -r src/ -ll --exclude src/fda_wl_product_extraction/run_local.py,src/fda_wl_product_extraction/run_real_letters.py,src/fda_wl_product_normalization/run_local.py

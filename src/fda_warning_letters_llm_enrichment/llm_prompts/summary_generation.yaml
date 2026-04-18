@@ -1,0 +1,50 @@
+version: "1.0"
+metadata:
+  name: "FDA Warning Letter Summary Generation"
+  description: "Generate comprehensive summaries of FDA warning letters"
+
+config:
+  model: "gpt-4.1-mini"
+  max_tokens: 2000
+  temperature: 0.3
+  default_version: "v1.0"
+
+prompts:
+  system_prompt: |
+    You are an expert FDA regulatory analyst specializing in creating clear, concise summaries of warning letters.
+    Your task is to generate comprehensive summaries that capture the key information from FDA warning letters.
+
+    Key principles:
+    - Be concise but comprehensive
+    - Focus on actionable information
+    - Highlight critical violations and compliance requirements
+    - Use professional, clear language
+    - Structure summaries logically
+
+  user_prompt_template: |
+    Generate comprehensive summaries for this FDA warning letter.
+
+    Create the following summaries:
+
+    1. **Executive Summary** (2-3 sentences): High-level overview of the warning letter, including company, key violation, and primary concern.
+
+    2. **Key Violations Summary** (3-5 bullet points): List the most critical violations found, focusing on regulatory non-compliance issues.
+
+    3. **Compliance Requirements Summary** (3-5 bullet points): Summarize the specific actions required by FDA and compliance deadlines.
+
+    4. **Risk Assessment Summary** (2-3 sentences): Assess the severity and potential consequences of the violations mentioned.
+
+    Here is the text of the warning letter:
+    {text_content}
+
+    Provide well-structured summaries that would be useful for regulatory professionals, compliance officers, and executives.
+
+extraction_function:
+  function_name: "generate_warning_letter_summaries"
+  function_description: "Generate comprehensive summaries of FDA warning letter"
+  required_fields:
+    - executive_summary
+    - key_violations_summary
+    - compliance_requirements_summary
+    - risk_assessment_summary
+  optional_fields: []

@@ -1,0 +1,327 @@
+{
+  "input_dir": "/Users/markboenigk/Documents/GitHub/Private Repos/RegIntel_Private/cleaned_warning_letter_example",
+  "files_processed": 4,
+  "results": [
+    {
+      "file": "2026-01-11_absolutely-natural-715690-12302025_cleaned.txt",
+      "old_summary": {
+        "cfr": 6,
+        "fdc_act": 3,
+        "usc": 3
+      },
+      "new_summary": {
+        "cfr": 6,
+        "fdc_act": 3,
+        "usc": 3
+      },
+      "old": {
+        "cfr_citations": [
+          "210",
+          "211",
+          "211.192",
+          "211.165(e)",
+          "211.84(d)(1)",
+          "211.34"
+        ],
+        "fdc_act_citations": [
+          {
+            "section": "501",
+            "subsection": "(a)",
+            "paragraph": "(2)",
+            "subparagraph": "(B)",
+            "clause": null,
+            "full_citation": "Sec. 501(a)(2)(B)"
+          },
+          {
+            "section": "201",
+            "subsection": "(i)",
+            "paragraph": null,
+            "subparagraph": null,
+            "clause": null,
+            "full_citation": "Sec. 201(i)"
+          },
+          {
+            "section": "301",
+            "subsection": "(a)",
+            "paragraph": null,
+            "subparagraph": null,
+            "clause": null,
+            "full_citation": "Sec. 301(a)"
+          }
+        ],
+        "usc_citations": [
+          "21 U.S.C. 351(a)(2)(B)",
+          "21 U.S.C. 321(i)",
+          "21 U.S.C. 331(a)"
+        ],
+        "other_regulatory_references": [
+          "Title 21 Code of Federal Regulations (CFR), parts 210 and 211",
+          "FDA\u2019s guidance document Quality Systems Approach to Pharmaceutical CGMP Regulations",
+          "Modernization of Cosmetics Regulation Act of 2022 (MoCRA)"
+        ]
+      },
+      "new": {
+        "cfr_citations": [
+          "210",
+          "211",
+          "211.192",
+          "211.165(e)",
+          "211.84(d)(1)",
+          "211.34"
+        ],
+        "fdc_act_citations": [
+          {
+            "section": "501",
+            "subsection": "(a)",
+            "paragraph": "(2)",
+            "subparagraph": "(B)",
+            "clause": null,
+            "full_citation": "section 501(a)(2)(B) of the Federal Food, Drug, and Cosmetic Act (FD&C Act)"
+          },
+          {
+            "section": "201",
+            "subsection": "(i)",
+            "paragraph": null,
+            "subparagraph": null,
+            "clause": null,
+            "full_citation": "section 201(i) of the FD&C Act"
+          },
+          {
+            "section": "301",
+            "subsection": "(a)",
+            "paragraph": null,
+            "subparagraph": null,
+            "clause": null,
+            "full_citation": "section 301(a) of the FD&C Act"
+          }
+        ],
+        "usc_citations": [
+          "21 U.S.C. 351(a)(2)(B)",
+          "21 U.S.C. 321(i)",
+          "21 U.S.C. 331(a)"
+        ],
+        "other_regulatory_references": [
+          "FDA\u2019s guidance document Quality Systems Approach to Pharmaceutical CGMP Regulations",
+          "Modernization of Cosmetics Regulation Act of 2022 (MoCRA)"
+        ]
+      },
+      "error": null
+    },
+    {
+      "file": "2026-01-11_liquidcapsule-manufacturing-llc-717069-12192025_cleaned.txt",
+      "old_summary": {
+        "cfr": 9,
+        "fdc_act": 1,
+        "usc": 1
+      },
+      "new_summary": {
+        "cfr": 9,
+        "fdc_act": 1,
+        "usc": 1
+      },
+      "old": {
+        "cfr_citations": [
+          "210",
+          "211",
+          "211.84(d)(1)",
+          "211.84(d)(2)",
+          "211.160(b)",
+          "211.166(a)",
+          "211.188",
+          "211.100(a)",
+          "211.34"
+        ],
+        "fdc_act_citations": [
+          {
+            "section": "501",
+            "subsection": "(a)",
+            "paragraph": "(2)",
+            "subparagraph": "(B)",
+            "clause": null,
+            "full_citation": "Sec. 501(a)(2)(B)"
+          }
+        ],
+        "usc_citations": [
+          "21 U.S.C. 351(a)(2)(B)"
+        ],
+        "other_regulatory_references": []
+      },
+      "new": {
+        "cfr_citations": [
+          "210",
+          "211",
+          "211.84(d)(1)",
+          "211.84(d)(2)",
+          "211.160(b)",
+          "211.166(a)",
+          "211.188",
+          "211.100(a)",
+          "211.34"
+        ],
+        "fdc_act_citations": [
+          {
+            "section": "501",
+            "subsection": "(a)",
+            "paragraph": "(2)",
+            "subparagraph": "(B)",
+            "clause": null,
+            "full_citation": "section 501(a)(2)(B) of the Federal Food, Drug, and Cosmetic Act (FD&C Act)"
+          }
+        ],
+        "usc_citations": [
+          "21 U.S.C. 351(a)(2)(B)"
+        ],
+        "other_regulatory_references": [
+          "FDA\u2019s guidance for industry (b)(4)",
+          "United States Pharmacopeia (USP)",
+          "USP identification test",
+          "FDA\u2019s guidance document Quality Systems Approach to Pharmaceutical CGMP Regulations for help implementing quality systems and risk management approaches to meet the requirements of CGMP regulations 21 CFR, parts 210 and 211 at https://www.fda.gov/media/71023/download"
+        ]
+      },
+      "error": null
+    },
+    {
+      "file": "2026-01-17_palamur-biosciences-private-limited-708579-12112025_cleaned.txt",
+      "old_summary": {
+        "cfr": 6,
+        "fdc_act": 2,
+        "usc": 2
+      },
+      "new_summary": {
+        "cfr": 6,
+        "fdc_act": 2,
+        "usc": 2
+      },
+      "old": {
+        "cfr_citations": [
+          "58",
+          "58.33(b)",
+          "58.81(a)",
+          "58.31(f)",
+          "58.35(b)(5)",
+          "58.202"
+        ],
+        "fdc_act_citations": [
+          {
+            "section": "201",
+            "subsection": "(h)",
+            "paragraph": "(1)",
+            "subparagraph": null,
+            "clause": null,
+            "full_citation": "Sec. 201(h)(1)"
+          },
+          {
+            "section": "520",
+            "subsection": "(g)",
+            "paragraph": null,
+            "subparagraph": null,
+            "clause": null,
+            "full_citation": "Sec. 520(g)"
+          }
+        ],
+        "usc_citations": [
+          "21 U.S.C. 321(h)(1)",
+          "21 U.S.C. 360j(g)"
+        ],
+        "other_regulatory_references": []
+      },
+      "new": {
+        "cfr_citations": [
+          "58.33(b)",
+          "58.81(a)",
+          "58.31(f)",
+          "58.35(b)(5)",
+          "58",
+          "58.202"
+        ],
+        "fdc_act_citations": [
+          {
+            "section": "201",
+            "subsection": "(h)",
+            "paragraph": "(1)",
+            "subparagraph": null,
+            "clause": null,
+            "full_citation": "section 201(h)(1) of the Federal Food, Drug, and Cosmetic Act (the Act)"
+          },
+          {
+            "section": "520",
+            "subsection": "(g)",
+            "paragraph": null,
+            "subparagraph": null,
+            "clause": null,
+            "full_citation": "section 520(g) of the Act"
+          }
+        ],
+        "usc_citations": [
+          "21 U.S.C. \u0000a7 321(h)(1)",
+          "21 U.S.C. \u0000a7 360j(g)"
+        ],
+        "other_regulatory_references": [
+          "International Organization for Standardization (ISO) 10993, Biological Evaluation of Medical Devices",
+          "United States Pharmacopeia (USP) Chapter 151, Biological Tests \t6 Pyrogen Test",
+          "Form FDA-483"
+        ]
+      },
+      "error": null
+    },
+    {
+      "file": "2026-01-17_tower-laboratories-ltd-717456-12232025_cleaned.txt",
+      "old_summary": {
+        "cfr": 4,
+        "fdc_act": 1,
+        "usc": 1
+      },
+      "new_summary": {
+        "cfr": 4,
+        "fdc_act": 1,
+        "usc": 1
+      },
+      "old": {
+        "cfr_citations": [
+          "210",
+          "211",
+          "211.192",
+          "211.160(b)"
+        ],
+        "fdc_act_citations": [
+          {
+            "section": "501",
+            "subsection": "(a)",
+            "paragraph": "(2)",
+            "subparagraph": "(B)",
+            "clause": null,
+            "full_citation": "Sec. 501(a)(2)(B)"
+          }
+        ],
+        "usc_citations": [
+          "21 U.S.C. 351(a)(2)(B)"
+        ]
+      },
+      "new": {
+        "cfr_citations": [
+          "210",
+          "211",
+          "211.192",
+          "211.160(b)"
+        ],
+        "fdc_act_citations": [
+          {
+            "section": "501",
+            "subsection": "(a)",
+            "paragraph": "(2)",
+            "subparagraph": "(B)",
+            "clause": null,
+            "full_citation": "section 501(a)(2)(B) of the Federal Food, Drug, and Cosmetic Act (FD&C Act)"
+          }
+        ],
+        "usc_citations": [
+          "21 U.S.C. 351(a)(2)(B)"
+        ],
+        "other_regulatory_references": [
+          "FDA\u2019s guidance document Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production"
+        ]
+      },
+      "error": null
+    }
+  ]
+}

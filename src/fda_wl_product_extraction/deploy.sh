@@ -1,0 +1,67 @@
+#!/bin/bash
+# Deployment script for RegIntel Product Extraction Lambda
+
+set -e
+
+AWS_REGION="us-east-1"
+LAMBDA_FUNCTION_NAME="fda_wl_product_extraction"
+LAMBDA_DIR="src/fda_wl_product_extraction"
+
+echo "📦 Creating Lambda deployment package..."
+
+if [ ! -d "$LAMBDA_DIR" ]; then
+  echo "❌ Error: Directory $LAMBDA_DIR does not exist"
+  exit 1
+fi
+
+PACKAGE_DIR="$LAMBDA_DIR/package"
+ZIP_FILE="$LAMBDA_DIR/deployment-package.zip"
+
+rm -rf "$PACKAGE_DIR"
+rm -f "$ZIP_FILE"
+mkdir -p "$PACKAGE_DIR"
+
+echo "📥 Installing dependencies..."
+pip install boto3 openai -t "$PACKAGE_DIR/" --quiet
+
+echo "📋 Copying Lambda code..."
+cp "$LAMBDA_DIR/lambda_function.py" "$PACKAGE_DIR/"
+
+echo "📦 Creating zip..."
+cd "$PACKAGE_DIR"
+zip -r "../deployment-package.zip" . -q
+cd - > /dev/null
+
+if [ ! -f "$ZIP_FILE" ]; then
+  echo "❌ Error: Failed to create deployment package"
+  exit 1
+fi
+
+PACKAGE_SIZE=$(ls -lh "$ZIP_FILE" | awk '{print $5}')
+echo "✅ Package created: $ZIP_FILE ($PACKAGE_SIZE)"
+
+echo ""
+echo "🚀 Deploying to AWS Lambda..."
+
+aws lambda update-function-code \
+  --function-name "$LAMBDA_FUNCTION_NAME" \
+  --zip-file fileb://"$ZIP_FILE" \
+  --region "$AWS_REGION" > /dev/null
+
+echo "⏳ Waiting for update..."
+aws lambda wait function-updated \
+  --function-name "$LAMBDA_FUNCTION_NAME" \
+  --region "$AWS_REGION"
+
+echo ""
+echo "✅ Deployment complete!"
+aws lambda get-function \
+  --function-name "$LAMBDA_FUNCTION_NAME" \
+  --region "$AWS_REGION" \
+  --query 'Configuration.[FunctionName,LastModified,Runtime,CodeSize]' \
+  --output table
+
+echo ""
+echo "🧹 Cleaning up..."
+rm -rf "$PACKAGE_DIR"
+echo "✅ Done"

@@ -1,0 +1,9 @@
+{
+  "test": "fda_warning_letters_parse_metadata",
+  "timestamp": "2025-01-10T00:00:00Z",
+  "description": "Test event for FDA Warning Letters Parse Metadata Lambda function",
+  "metadata": {
+    "source": "aws_console",
+    "version": "1.0"
+  }
+}

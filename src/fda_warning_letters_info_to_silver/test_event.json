@@ -1,0 +1,9 @@
+{
+  "test": "warning_letters_info_to_silver",
+  "timestamp": "2025-01-10T00:00:00Z",
+  "description": "Test event for Warning Letters Info to Silver Lambda function",
+  "metadata": {
+    "source": "aws_console_test",
+    "version": "1.0"
+  }
+}

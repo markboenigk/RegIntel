@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Lambda deployment packages
+*.zip
+deployment-package.zip
+package/
+test-package.zip
+
+# Temporary files
+*.csv
+*.parquet
+*.log
+*.tmp
+df_clean.csv
+*_clean.csv
+
+# Environment variables
+.env
+.env.local
+
+# Test outputs
+response.json
+test_output/
+
+# Local test data
+warning_letter_content/
+website_texts/
+
+# Node / frontend generated artifacts
+node_modules/
+frontend/node_modules/
+
+# Local data exports
+silver_export/
+
+# Local dev/test outputs
+frontend/playwright-report/
+frontend/test-results/
+test-results/
+SESSION_*.md
+response_async.json
+
+# Local packaging artifacts
+src/fda_warning_letters_llm_enrichment/package_lean/
+src/fda_warning_letters_llm_enrichment/package_linux/
+.vercel

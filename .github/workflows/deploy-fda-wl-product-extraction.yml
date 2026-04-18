@@ -1,0 +1,78 @@
+name: Deploy Product Extraction Lambda
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'src/fda_wl_product_extraction/**'
+      - '.github/workflows/deploy-regintel-wl-product-extraction.yml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'src/fda_wl_product_extraction/**'
+      - '.github/workflows/deploy-regintel-wl-product-extraction.yml'
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  LAMBDA_FUNCTION_NAME: fda_wl_product_extraction
+  LAMBDA_DIR: src/fda_wl_product_extraction
+
+jobs:
+  deploy:
+    name: Build and Deploy Lambda
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Create deployment package
+        run: |
+          PACKAGE_DIR="${{ env.LAMBDA_DIR }}/package"
+          ZIP_FILE="${{ env.LAMBDA_DIR }}/deployment-package.zip"
+          mkdir -p "$PACKAGE_DIR"
+          pip install boto3 openai -t "$PACKAGE_DIR/"
+          cp ${{ env.LAMBDA_DIR }}/lambda_function.py "$PACKAGE_DIR/"
+          cd "$PACKAGE_DIR" && zip -r "../deployment-package.zip" . && cd "$GITHUB_WORKSPACE"
+          ls -lh "$ZIP_FILE"
+
+      - name: Deploy to AWS Lambda
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        run: |
+          ZIP_FILE="${{ env.LAMBDA_DIR }}/deployment-package.zip"
+          aws lambda update-function-code \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --zip-file fileb://"$ZIP_FILE" \
+            --region ${{ env.AWS_REGION }}
+          aws lambda wait function-updated \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }}
+          echo "✅ Deployed ${{ env.LAMBDA_FUNCTION_NAME }}"
+
+      - name: Get Lambda info
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        run: |
+          aws lambda get-function \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }} \
+            --query 'Configuration.[FunctionName,LastModified,Runtime,CodeSize]' \
+            --output table
+
+      - name: Build only (PR)
+        if: github.event_name == 'pull_request'
+        run: echo "✅ Build successful (PR - no deployment)"

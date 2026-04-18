@@ -1,0 +1,41 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Logs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:*:*:*"
+    },
+    {
+      "Sid": "S3SilverProductsRead",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::regintel-platform/silver/products/*"
+    },
+    {
+      "Sid": "DynamoDBTracking",
+      "Effect": "Allow",
+      "Action": ["dynamodb:Query", "dynamodb:GetItem", "dynamodb:UpdateItem"],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:*:table/regintel_warning_letters_tracking",
+        "arn:aws:dynamodb:us-east-1:*:table/regintel_warning_letters_tracking/index/status-index"
+      ]
+    },
+    {
+      "Sid": "DynamoDBProductsWrite",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:UpdateItem", "dynamodb:PutItem"],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:*:table/regintel_products",
+        "arn:aws:dynamodb:us-east-1:*:table/regintel_products/index/*"
+      ]
+    },
+    {
+      "Sid": "DynamoDBGoldUpdate",
+      "Effect": "Allow",
+      "Action": "dynamodb:UpdateItem",
+      "Resource": "arn:aws:dynamodb:us-east-1:*:table/regintel_warning_letters_gold"
+    }
+  ]
+}

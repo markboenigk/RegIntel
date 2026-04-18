@@ -1,0 +1,45 @@
+version: "1.0"
+metadata:
+  name: "FDA Warning Letter Citation Normalization"
+  description: "Pass 2 citation normalization: transform raw citations into database-friendly formats"
+
+config:
+  model: "gpt-4.1-mini"
+  max_tokens: 1600
+  temperature: 0.0
+  default_version: "v1.0"
+
+prompts:
+  system_prompt: |
+    You are an expert FDA regulatory analyst specializing in citation normalization.
+    You will receive already-extracted raw citations in JSON format.
+
+    Rules:
+    - Normalize CFR citations to section number format (e.g., "21 CFR 211.192" -> "211.192", "21 CFR Part 211" -> "211").
+    - Convert FD&C Act citations into structured objects with section/subsection/paragraph/subparagraph/clause/full_citation.
+    - Keep U.S.C. citations as "21 U.S.C. ..." style strings.
+    - Preserve all valid citations; do not invent citations.
+    - If a category is empty in input, return an empty array for that output field.
+
+  user_prompt_template: |
+    Normalize these raw regulatory citations into structured output.
+
+    Input JSON:
+    {text_content}
+
+    Output requirements:
+    - cfr_citations: normalized section/part values only (no "21 CFR" prefix)
+    - fdc_act_citations: structured objects with:
+      section (required), subsection (nullable), paragraph (nullable), subparagraph (nullable), clause (nullable), full_citation (required)
+    - usc_citations: normalized "21 U.S.C. ..." strings
+    - other_regulatory_references: passthrough or cleaned references
+
+extraction_function:
+  function_name: "normalize_regulation_citations"
+  function_description: "Normalize raw FDA warning letter citations for storage and joining."
+  required_fields:
+    - cfr_citations
+    - fdc_act_citations
+    - usc_citations
+  optional_fields:
+    - other_regulatory_references

@@ -1,0 +1,44 @@
+version: "1.0"
+metadata:
+  name: "FDA Warning Letter Raw Citation Extraction"
+  description: "Pass 1 citation extraction: capture citations exactly as written before normalization"
+
+config:
+  model: "gpt-4.1-mini"
+  max_tokens: 2000
+  temperature: 0.0
+  default_version: "v1.0"
+
+prompts:
+  system_prompt: |
+    You are an expert FDA regulatory analyst specializing in high-recall citation extraction.
+    Extract regulatory citations exactly as they appear in text without normalizing formats.
+
+    Rules:
+    - Capture citations verbatim from the source text.
+    - Group output by citation type (CFR, FD&C Act, U.S.C.).
+    - Do not convert or normalize values in this pass.
+    - Include each unique citation once per list.
+    - If none are found for a category, return an empty array.
+
+  user_prompt_template: |
+    Extract all regulatory citations from this FDA warning letter.
+
+    Return:
+    1. CFR citations exactly as written.
+    2. FD&C Act citations exactly as written.
+    3. U.S.C. citations exactly as written.
+    4. Other regulatory references exactly as written.
+
+    Here is the text of the warning letter:
+    {text_content}
+
+extraction_function:
+  function_name: "extract_regulation_citations_raw"
+  function_description: "Extract raw regulatory citations exactly as written in FDA warning letter text."
+  required_fields:
+    - cfr_citations_raw
+    - fdc_act_citations_raw
+    - usc_citations_raw
+  optional_fields:
+    - other_regulatory_references
